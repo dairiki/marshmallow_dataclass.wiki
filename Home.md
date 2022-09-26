@@ -91,7 +91,7 @@ def f() -> None:
 
 This produces the wrong schema. The reference to `"B"` gets resolved incorrectly to `f`’s `f.<locals>.B`, when it should be resolved to the module-level `B`.
 
-### Sometimes We Have to Wait Before Resolving Forward References
+### Holding References to Stack Frames
 
 But Wait, It Gets Worse!
 
