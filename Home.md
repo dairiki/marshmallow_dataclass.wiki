@@ -71,25 +71,6 @@ def f() -> None:
 but that’s pretty ugly.  And dealing with frames is fraught with booby traps waiting to cause large memory leaks.
 
 
-Here's another interesting case, where using the caller’s locals to resolve type references is worse than not assuming any locals at all:
-```py
-@dataclasses.dataclass
-class A:
-    b: "B"
-
-@dataclasses.dataclass
-class B:
-    x: int
-
-def f() -> None:
-    @dataclasses.dataclass
-    class B:
-        y: str
-
-    MySchema = marshmallow_dataclass.class_schema(A)
-```
-
-This produces the wrong schema. The reference to `"B"` gets resolved incorrectly to `f`’s `f.<locals>.B`, when it should be resolved to the module-level `B`.
 
 ### Holding References to Stack Frames
 
@@ -111,7 +92,7 @@ So, currently, we store the caller’s frame in an attribute descriptor which wa
 
 This comes with the same problem discussed above — how to pick the correct frame for a local namespace — but, worse still, it also means we have to hold a reference to a stack frame for potentially quite a while.
 
-#### Why Can't We Just Hold a Reference to the Locals?
+#### Why We Can't Just Hold a Reference to the Locals
 
 So, we'd feel much better if instead of holding onto the whole frame (which includes all the parent frames) we could just hold a reference to the frames `f_locals` dict.
 
@@ -136,9 +117,92 @@ both under CPython and pypy.
 So, it appears that if we want access to any locals which may be defined in the future, we have to hold a reference to the frame, not just the locals dict.
 
 
+## Solutions
 
+So API changes could make some of the pain go away.
 
+### Pass Explicit `localns` to `class_schema`
 
+(At the same time, we might as well add the ability to pass an explicit `globalns` parameter.  It's not so generally useful, but may be useful in edge cases.)
+
+Passing the local namespace to use for reference resolution explicitly is significantly cleaner than passing a stack frame.
+1. The locals are the only part of the frame we are interested in
+2. Dealing with frames is risky, memory-leak-wise.  So long as we do our part right, we can implement `class_schema` without leaking any frame references, but in accepting a frame parameter as we now do, we encourage the user to engage in the fraught practice of dealing with frame references.
+3. The only thing we do with the local namespace is pass it to `typing.get_type_hints`.  `Get_type_hints` accepts `localns` and `globalns` parameters to specify the namespaces used to resolve forward references.  Matching that API exactly gives our users maximum flexibility in controlling type reference resolution.
+
+We can add those parameters in a backward-compatible way, but I would suggest dropping support for the `clazz_frame` parameter.
+(I suppose it could be deprecated for a period, but I wonder if anyone is actually using it.  `Clazz_frame` is not currently documented except in the docstring for `class_schema`.)
+
+#### Defaulting to Caller’s Namespace
+
+The way we default to using the caller’s locals to resolve references is not always correct.
+
+Consider
+```py
+@dataclasses.dataclass
+class A:
+    b: "B"
+
+@dataclasses.dataclass
+class B:
+    x: int
+
+def f() -> None:
+    @dataclasses.dataclass
+    class B:
+        y: str
+
+    MySchema = marshmallow_dataclass.class_schema(A)
+```
+
+This currently produces an incorrect schema. The reference to `"B"` gets resolved incorrectly to `f`’s `f.<locals>.B`, when it should be resolved to the module-level `B`.
+
+I think it would be better/safer/less-surprising to default to `localns=None` unless the user explicitly specifies a value. That is sufficient (and correct) when dealing with dataclasses defined at the module level. (When passed `localns=None`, since python 3.10 `typing.get_type_hints` [uses the class' `__dict__`][get-type-hints-310] for the locals; prior to python 3.10, passing `localns=None` resulted in [no locals being used][get-type-hints-39] during reference resolution. `Globalns` defaults to the class' module globals, which for module-level classes is all that is required for correct type resolution.)
+
+In cases where a local namespace is required, we would require it to be passed explicitly:
+```py
+def f():
+    @dataclasses.dataclass
+    class A:
+        b: "B"
+
+    @dataclasses.dataclass
+    class B:
+        a: "A"
+   
+    ASchema = marshmallow_dataclass.class_schema(A, localns=locals())
+```
+
+This is a **breaking change**, however.
+
+As a (perhaps interim) alternative we could allow for passing an explicit `localns=None` to disable using the caller’s namespace during type resolution.
+
+We could deprecate the current practice by using a heuristic scheme to determine when users are relying on the current behavior, and issue a `DeprecationWarning` in that case.  One scheme by which dependence on current behavior could be detected is: do a test call of `get_type_hints(cls, localns=None)`; if that throws a `NameError` then issue the `DeprecationWarning`.
+
+### Deprecate `marshmallow_dataclass.dataclass`
+
+Our custom `dataclass` decorator really does nothing over the stock `dataclasses.dataclass` decorator other than adding the `.Schema` attribute to the decorated class.  One could easily live without this convenience.  It's only one extra line of code to compute the schema using `class_schema`.
+
+As noted earlier, since forward type references in the class may refer to types that are yet to be defined, class-decoration time is generally not the correct time to be calling `class_schema`.  Supporting this case requires us to hold a reference to the caller's frame in the `.Scheme` attribute descriptor for a somewhat arbitrary amount of time.  This is not great.
+
+My preference would be to deprecate the `dataclasses.dataclass` decorator altogether.
+
+An alternative would be to deprecate its use in cases where the local namespace is required for type resolution.  Then it could still be used on module-level dataclasses, and on dataclasses without type references.
+
+## Summary
+
+In short, I am suggesting:
+
+### Changes to `class_schema`
+
+1. Add `globalns` and `localns` parameters to `class_schema` (and remove or deprecate the `clazz_frame` parameter).
+2. Work towards requiring explicit specification of the local namespace to `class_schema` when required: change the default behavior of from assuming the caller's local namespace to assuming no local namespace.
+
+### Changes to our `dataclass` Decorator
+
+1. Deprecate its use entirely.  Or perhaps just deprecate its use in cases where the local namespace is required for type resolution.
 
 [pep484-fwd-ref]: https://peps.python.org/pep-0484/#forward-references
 [eval]: https://docs.python.org/3/library/functions.html#eval
+[get-type-hints-310]: https://github.com/python/cpython/blob/00c352404a2f57f16a0b0d02eef5bdf1a1bd169f/Lib/typing.py#L1819
+[get-type-hints-39]: https://github.com/python/cpython/blob/ac3d79c2a02d694aa390f02009c520e4adfdaedf/Lib/typing.py#L1459
