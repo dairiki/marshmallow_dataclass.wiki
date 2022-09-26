@@ -9,6 +9,8 @@ When computing a schema for a dataclass, `marshmallow_dataclass` needs access to
 It’s basically easy: we call [`typing.get_type_hints`][get_type_hints] to compute those type hints.
 The only tricky part is that for type references to be properly resolved we often need to provide the correct local namespace to `get_type_hints` for it to use when resolving those references.
 
+## Which local namespace to use?
+
 Currently, our `class_schema` defaults to using the caller's locals.  Often that's the right thing.  E.g. it does allow for correctly resolving the attribute types in
 ```py
 def f():
