@@ -103,7 +103,7 @@ This comes not only with the same problem discussed above — how to pick the co
 
 So, we'd feel much better if instead of holding on the whole frame (which includes all the parent frames) we could just hold a reference to the frames `f_locals` dict.
 
-It turns out this doesn't work.  It has something to do with "fast locals" (a CPython implementation detail).  Not all of a frame’s locals (perhaps none of them) are actually stored in the `f_locals` dict.  Instead they are stored on the frame in some other optimized way.  When when accesses the local dict via `frame.f_locals` (or by calling `builtin.locals()`), any _fast locals_ in scope are copied to the local namespace dict before it is returned.  Any new _fast locals_ which are created or modified after the `f_locals` attribute was accessed do not automatically make it into the locals dict — until next time `.f_locals` is accessed (or `locals()` is called.)
+It turns out this doesn't work.  It has something to do with "fast locals" (a CPython implementation detail).  Not all of a frame’s locals (perhaps none of them) are actually stored in the `f_locals` dict.  Instead they are stored on the frame in some other optimized way.  When when accesses the local dict via `frame.f_locals` (or by calling `builtin.locals()`), any _fast locals_ in scope are copied to the local namespace dict before it is returned.  Any new _fast locals_ which are created or modified after the `f_locals` attribute was accessed do not automatically make it into the locals dict — until next time `f_locals` is accessed (or `locals()` is called.)
 ```py
 def f():
     localns = locals()
