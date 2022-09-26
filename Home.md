@@ -119,7 +119,7 @@ So, it appears that if we want access to any locals which may be defined in the 
 
 ## Solutions
 
-So API changes could make some of the pain go away.
+Here are some API changes that could clean things up.
 
 ### Pass Explicit `localns` to `class_schema`
 
@@ -191,7 +191,7 @@ An alternative would be to deprecate its use in cases where the local namespace 
 
 ## Summary
 
-In short, I am suggesting:
+In short, it is suggested:
 
 ### Changes to `class_schema`
 
