@@ -92,29 +92,29 @@ So, currently, we store the caller’s frame in an attribute descriptor which wa
 
 This comes with the same problem discussed above — how to pick the correct frame for a local namespace — but, worse still, it also means we have to hold a reference to a stack frame for potentially quite a while.
 
-#### Why We Can't Just Hold a Reference to the Locals
-
-So, we'd feel much better if instead of holding onto the whole frame (which includes all the parent frames) we could just hold a reference to the frames `f_locals` dict.
-
-It turns out this doesn't work.  It has something to do with "fast locals" (a CPython implementation detail).  Not all of a frame’s locals (perhaps none of them) are actually stored in the `f_locals` dict.  Instead they are stored on the frame in some other, presumably more optimized, way as a "fast local".  When one accesses the local dict via `frame.f_locals` (or by calling `builtin.locals()`), any _fast locals_ in scope are copied to the local namespace dict before it is returned, so `f_locals` give a complete view of the local namespace at the time the `f_locals` attribute was accessed.  Any _fast locals_ which are created or modified after the `f_locals` attribute was accessed, however, do not automatically make it into the locals dict — until next time `f_locals` is accessed (or `locals()` is called.)
-```py
-def f():
-    localns = locals()
-    x = 2
-    print("x" in localns)
-    locals()
-    print("x" in localns)
-
-f()
-```
-For me, this prints
-```
-False
-True
-```
-both under CPython and pypy.
-
-So, it appears that if we want access to any locals which may be defined in the future, we have to hold a reference to the frame, not just the locals dict.
+> #### Why We Can't Just Hold a Reference to the Locals
+>
+> So, we'd feel much better if instead of holding onto the whole frame (which includes all the parent frames) we could just hold a reference to the frames `f_locals` dict.
+> 
+> It turns out that doesn't work.  It has something to do with "fast locals" (a CPython implementation detail).  Not all of a frame’s locals (perhaps none of them) are actually stored in the `f_locals` dict.  Instead they are stored on the frame in some other, presumably more optimized, way as a "fast local".  When one accesses the local dict via `frame.f_locals` (or by calling `builtin.locals()`), any _fast locals_ in scope are copied to the local namespace dict before it is returned, so `f_locals` give a complete view of the local namespace at the time the `f_locals` attribute was accessed.  Any _fast locals_ which are created or modified after the `f_locals` attribute was accessed, however, do not automatically make it into the locals dict — until next time `f_locals` is accessed (or `locals()` is called.)
+> ```py
+> def f():
+>     localns = locals()
+>     x = 2
+>     print("x" in localns)
+>     locals()
+>     print("x" in localns)
+> 
+> f()
+> ```
+> For me, this prints
+> ```
+> False
+> True
+> ```
+> both under CPython and pypy.
+> 
+> So, it appears that if we want access to any locals which may be defined in the future, we have to hold a reference to the frame, not just the locals dict.
 
 
 ## Solutions
