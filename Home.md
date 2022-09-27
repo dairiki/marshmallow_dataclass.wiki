@@ -96,7 +96,7 @@ This comes with the same problem discussed above — how to pick the correct fra
 >
 > So, we'd feel much better if instead of holding onto the whole frame (which includes all the parent frames) we could just hold a reference to the frames `f_locals` dict.
 > 
-> It turns out that doesn't work.  It has something to do with "fast locals" (a CPython implementation detail).  Not all of a frame’s locals (perhaps none of them) are actually stored in the `f_locals` dict.  Instead they are stored on the frame in some other, presumably more optimized, way as a "fast local".  When one accesses the local dict via `frame.f_locals` (or by calling `builtin.locals()`), any _fast locals_ in scope are copied to the local namespace dict before it is returned, so `f_locals` give a complete view of the local namespace at the time the `f_locals` attribute was accessed.  Any _fast locals_ which are created or modified after the `f_locals` attribute was accessed, however, do not automatically make it into the locals dict — until next time `f_locals` is accessed (or `locals()` is called.)
+> It turns out that doesn't work.  It has something to do with "fast locals" (a CPython implementation detail).  Not all of a frame’s locals (perhaps none of them) are actually stored in the `f_locals` dict.  Instead they are stored on the frame in some other, presumably more optimized, way as a "fast local".  When one accesses the local dict via [`frame.f_locals`][cpy310-src-frame-getlocals] (or by calling [`builtin.locals()`][cpy310-src-pyeval_getlocals]), any _fast locals_ in scope are copied to the local namespace dict before it is returned, so `f_locals` give a complete view of the local namespace at the time the `f_locals` attribute was accessed.  Any _fast locals_ which are created or modified after the `f_locals` attribute was accessed, however, do not automatically make it into the locals dict — until next time `f_locals` is accessed (or `locals()` is called.)
 > ```py
 > def f():
 >     localns = locals()
@@ -209,3 +209,6 @@ In short, it is suggested:
 [get-type-hints-310]: https://github.com/python/cpython/blob/00c352404a2f57f16a0b0d02eef5bdf1a1bd169f/Lib/typing.py#L1819
 [get-type-hints-39]: https://github.com/python/cpython/blob/ac3d79c2a02d694aa390f02009c520e4adfdaedf/Lib/typing.py#L1459
 [pep558]: https://peps.python.org/pep-0558/
+[cpy310-src-builtin-locals]: https://github.com/python/cpython/blob/bbcf42449e13c0b62f145cd49d12674ef3d5bf64/Python/bltinmodule.c#L1717
+[cpy310-src-pyeval_getlocals]: https://github.com/python/cpython/blob/8fd2c3b75b90c4ee391894aa5094615bbdb6242f/Python/ceval.c#L6576
+[cpy310-src-frame-getlocals]: https://github.com/python/cpython/blob/4c72517cada147b215cf30ff8dac70ea0f08f1e0/Objects/frameobject.c#L26
