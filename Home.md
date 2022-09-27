@@ -191,7 +191,7 @@ My preference would be to deprecate the `dataclasses.dataclass` decorator altoge
 
 An alternative would be to deprecate its use in cases where the local namespace is required for type resolution.  Then it could still be used on module-level dataclasses, and on dataclasses without type references.
 
-## Other Considerations
+## Other Considerations & Further Reading
 
 More things to ponder...
 
@@ -199,7 +199,10 @@ How does [PEP563] (Postponed evaluations of annotations: `from __future__ import
 
 Should we be using [inspect.get_annotations](https://docs.python.org/3/library/inspect.html#inspect.get_annotations) in python 3.10 rather than `typing.get_type_hints`?  (Ref: [Annotations Best Practices](https://docs.python.org/3/howto/annotations.html#annotations-howto))
 
-The future: [PEP649] looks pretty slick and perhaps the (at some point) solution to the headache.
+
+The future: [PEP649] looks pretty slick and maybe the (at some point) solution to the headache.
+
+Here’s a deep and probably elucidating blog post which says PEP649 is not the answer: https://lukasz.langa.pl/61df599c-d9d8-4938-868b-36b67fdb4448/
 
 ## Summary
 
