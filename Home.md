@@ -191,7 +191,9 @@ My preference would be to deprecate the `dataclasses.dataclass` decorator altoge
 
 An alternative would be to deprecate its use in cases where the local namespace is required for type resolution.  Then it could still be used on module-level dataclasses, and on dataclasses without type references.
 
-## Other Cosiderations
+## Other Considerations
+
+More things to ponder...
 
 How does [PEP563] (Postponed evaluations of annotations: `from __future__ import annotations`) and (whatever postponed evaluation happens in python 3.10) fit into this?
 
