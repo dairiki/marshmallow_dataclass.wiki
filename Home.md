@@ -191,6 +191,14 @@ My preference would be to deprecate the `dataclasses.dataclass` decorator altoge
 
 An alternative would be to deprecate its use in cases where the local namespace is required for type resolution.  Then it could still be used on module-level dataclasses, and on dataclasses without type references.
 
+## Other Cosiderations
+
+How does [PEP563] (Postponed evaluations of annotations: `from __future__ import annotations`) and (whatever postponed evaluation happens in python 3.10) fit into this?
+
+Should we be using [inspect.get_annotations](https://docs.python.org/3/library/inspect.html#inspect.get_annotations) in python 3.10 rather than `typing.get_type_hints`?  (Ref: [Annotations Best Practices](https://docs.python.org/3/howto/annotations.html#annotations-howto))
+
+The future: [PEP649] looks pretty slick and perhaps the (at some point) solution to the headache.
+
 ## Summary
 
 In short, it is suggested:
@@ -209,6 +217,8 @@ In short, it is suggested:
 [get-type-hints-310]: https://github.com/python/cpython/blob/00c352404a2f57f16a0b0d02eef5bdf1a1bd169f/Lib/typing.py#L1819
 [get-type-hints-39]: https://github.com/python/cpython/blob/ac3d79c2a02d694aa390f02009c520e4adfdaedf/Lib/typing.py#L1459
 [pep558]: https://peps.python.org/pep-0558/
+[pep563]: https://peps.python.org/pep-0563/
+[pep649]: https://peps.python.org/pep-0649/
 [cpy310-src-builtin-locals]: https://github.com/python/cpython/blob/bbcf42449e13c0b62f145cd49d12674ef3d5bf64/Python/bltinmodule.c#L1717
 [cpy310-src-pyeval_getlocals]: https://github.com/python/cpython/blob/8fd2c3b75b90c4ee391894aa5094615bbdb6242f/Python/ceval.c#L6576
 [cpy310-src-frame-getlocals]: https://github.com/python/cpython/blob/4c72517cada147b215cf30ff8dac70ea0f08f1e0/Objects/frameobject.c#L26
