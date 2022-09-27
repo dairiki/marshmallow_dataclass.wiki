@@ -115,6 +115,8 @@ This comes with the same problem discussed above — how to pick the correct fra
 > both under CPython and pypy.
 > 
 > So, it appears that if we want access to any locals which may be defined in the future, we have to hold a reference to the frame, not just the locals dict.
+>
+> It appears that all of this may be changing ([PEP558]) in the timeframe of Python 3.12 so that `locals()` returns a read-only dict snapshot (I think) of the function locals, but that `frame.f_locals` returns a legitimate read/write proxy to the _fast locals.  In that case, we could just hold on to an `f_locals` proxy, but that proxy, I assume, would still have a reference to the whole frame.  
 
 
 ## Solutions
@@ -206,3 +208,4 @@ In short, it is suggested:
 [eval]: https://docs.python.org/3/library/functions.html#eval
 [get-type-hints-310]: https://github.com/python/cpython/blob/00c352404a2f57f16a0b0d02eef5bdf1a1bd169f/Lib/typing.py#L1819
 [get-type-hints-39]: https://github.com/python/cpython/blob/ac3d79c2a02d694aa390f02009c520e4adfdaedf/Lib/typing.py#L1459
+[pep558]: https://peps.python.org/pep-0558/
