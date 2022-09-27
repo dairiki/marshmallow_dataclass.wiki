@@ -116,7 +116,7 @@ This comes with the same problem discussed above — how to pick the correct fra
 > 
 > So, it appears that if we want access to any locals which may be defined in the future, we have to hold a reference to the frame, not just the locals dict.
 >
-> It appears that all of this may be changing ([PEP558]) in the timeframe of Python 3.12 so that `locals()` returns a read-only dict snapshot (I think) of the function locals, but that `frame.f_locals` returns a legitimate read/write proxy to the _fast locals.  In that case, we could just hold on to an `f_locals` proxy, but that proxy, I assume, would still have a reference to the whole frame.  
+> It appears that all of this may be changing ([PEP558]) in the timeframe of Python 3.12 so that `locals()` returns a read-only dict snapshot (I think) of the function locals, but that `frame.f_locals` returns a legitimate read/write proxy to the _fast locals_.  In that case, we could just hold on to an `f_locals` proxy, but that proxy, I assume, would still have a reference to the whole frame.  
 
 
 ## Solutions
