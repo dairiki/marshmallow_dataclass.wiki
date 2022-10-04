@@ -217,6 +217,7 @@ In short, it is suggested:
 
 1. Deprecate its use entirely.  Or perhaps just deprecate its use in cases where the local namespace is required for type resolution.
 
+[get-type-hints]: https://docs.python.org/3/library/typing.html#typing.get_type_hints
 [pep484-fwd-ref]: https://peps.python.org/pep-0484/#forward-references
 [eval]: https://docs.python.org/3/library/functions.html#eval
 [get-type-hints-310]: https://github.com/python/cpython/blob/00c352404a2f57f16a0b0d02eef5bdf1a1bd169f/Lib/typing.py#L1819
