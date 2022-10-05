@@ -8,7 +8,7 @@ They are implemented as strings which must be evaluated later to compute the act
 Whenever anything is [`eval`ed][eval], it gets done within the context of a specific pair of _global_ and _local_ namespaces.
 
 When computing a schema for a dataclass, `marshmallow_dataclass` needs access to the final resolved type hints for the dataclass' attributes.
-It’s basically easy: we call [`typing.get_type_hints`][get_type_hints] to compute those type hints.
+In most cases, this is easy: we call [`typing.get_type_hints`][get_type_hints] to compute those type hints.
 The only tricky part is that for type references to be properly resolved we often need to provide the correct local namespace to `get_type_hints` for it to use when resolving those references.
 
 ## Issues
